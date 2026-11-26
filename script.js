@@ -1,3 +1,4 @@
+
 "use strict";
 
 const formulario = document.getElementById("pedido-form");
@@ -8,6 +9,7 @@ const telefone = document.getElementById("telefone");
 const codigoPais = document.getElementById("codigo-pais");
 const bairro = document.getElementById("bairro");
 const observacao = document.getElementById("observacao");
+
 const confirmar = document.getElementById("confirmar");
 const novoPedidoBotao = document.getElementById("novo-pedido");
 const resultado = document.getElementById("resultado");
@@ -16,13 +18,16 @@ const codigoPedidoElemento = document.getElementById("codigo-pedido");
 const previsaoConfirmacao = document.getElementById("previsao-confirmacao");
 const copiarPedidoBotao = document.getElementById("copiar-pedido");
 const compartilharPedidoBotao = document.getElementById("compartilhar-pedido");
+
 const botaoTema = document.getElementById("theme-toggle");
 const avisoLimite = document.getElementById("aviso-limite");
 const avisoValidacao = document.getElementById("aviso-validacao");
 const taxaEntregaTexto = document.getElementById("taxa-entrega");
 const tempoEntregaTexto = document.getElementById("tempo-entrega");
+
 const botaoRecursos = document.getElementById("recursos-toggle");
 const menuRecursos = document.getElementById("recursos-menu");
+
 const campoCodigoRastreio = document.getElementById("codigo-rastreio");
 const botaoRastrear = document.getElementById("rastrear");
 const resultadoRastreio = document.getElementById("resultado-rastreio");
@@ -59,6 +64,7 @@ const coordenadasEntrega = {
 };
 
 const pontoLoja = [-25.4630, -49.5330];
+
 const DURACAO_ENTREGA = 16000;
 const INTERVALO_ANIMACAO = 100;
 
@@ -71,11 +77,9 @@ let animacaoMoto = null;
 let timerChegada = null;
 let identificadorEntrega = 0;
 let entregaEmAndamento = false;
-let pedidoRastreado = null;
-let codigosJaIniciados = new Set();
 
 function dinheiro(valor) {
-    return valor.toLocaleString("pt-BR", {
+    return Number(valor).toLocaleString("pt-BR", {
         style: "currency",
         currency: "BRL"
     });
@@ -86,7 +90,9 @@ function selecionado(nome) {
 }
 
 function adicionaisMarcados() {
-    return [...document.querySelectorAll('input[name="adicional"]:checked')];
+    return [
+        ...document.querySelectorAll('input[name="adicional"]:checked')
+    ];
 }
 
 function calcularTaxaEntrega() {
@@ -96,21 +102,9 @@ function calcularTaxaEntrega() {
 
 function calcularTempoEntrega() {
     if (!bairro.value) return "";
-    return bairro.value === "Centro" ? "25 a 40 minutos" : "35 a 60 minutos";
-}
-
-function atualizarTextoTaxa() {
-    if (!bairro.value) {
-        taxaEntregaTexto.textContent = "Selecione seu bairro para calcular.";
-        tempoEntregaTexto.textContent = "⏱️ Tempo estimado: selecione seu bairro.";
-        return;
-    }
-
-    taxaEntregaTexto.textContent =
-        `Taxa para ${bairro.value}: ${dinheiro(calcularTaxaEntrega())}.`;
-
-    tempoEntregaTexto.textContent =
-        `⏱️ Tempo estimado de entrega: ${calcularTempoEntrega()}.`;
+    return bairro.value === "Centro"
+        ? "25 a 40 minutos"
+        : "35 a 60 minutos";
 }
 
 function mostrarAviso(elemento, mensagem) {
@@ -121,6 +115,24 @@ function mostrarAviso(elemento, mensagem) {
 function esconderAviso(elemento) {
     elemento.textContent = "";
     elemento.hidden = true;
+}
+
+function atualizarTextoTaxa() {
+    if (!bairro.value) {
+        taxaEntregaTexto.textContent =
+            "Selecione seu bairro para calcular.";
+
+        tempoEntregaTexto.textContent =
+            "⏱️ Tempo estimado: selecione seu bairro.";
+
+        return;
+    }
+
+    taxaEntregaTexto.textContent =
+        `Taxa para ${bairro.value}: ${dinheiro(calcularTaxaEntrega())}.`;
+
+    tempoEntregaTexto.textContent =
+        `⏱️ Tempo estimado de entrega: ${calcularTempoEntrega()}.`;
 }
 
 function obterPedido() {
@@ -154,7 +166,10 @@ function obterPedido() {
         });
     }
 
-    const total = itens.reduce((soma, item) => soma + item.preco, 0);
+    const total = itens.reduce(
+        (soma, item) => soma + item.preco,
+        0
+    );
 
     return {
         tamanho: tamanho.value,
@@ -250,11 +265,14 @@ function formatarTelefone() {
     if (numeros.length <= 2) {
         telefone.value = numeros.length ? `(${numeros}` : "";
     } else if (numeros.length <= 6) {
-        telefone.value = `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
+        telefone.value =
+            `(${numeros.slice(0, 2)}) ${numeros.slice(2)}`;
     } else if (numeros.length <= 10) {
-        telefone.value = `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
+        telefone.value =
+            `(${numeros.slice(0, 2)}) ${numeros.slice(2, 6)}-${numeros.slice(6)}`;
     } else {
-        telefone.value = `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
+        telefone.value =
+            `(${numeros.slice(0, 2)}) ${numeros.slice(2, 7)}-${numeros.slice(7)}`;
     }
 
     esconderAviso(avisoValidacao);
@@ -270,7 +288,9 @@ function montarTextoPedido(pedido) {
         `Bairro: ${pedido.bairro}`,
         "",
         "ITENS DO PEDIDO:",
-        ...pedido.itens.map(item => `${item.nome}: ${dinheiro(item.preco)}`),
+        ...pedido.itens.map(item =>
+            `${item.nome}: ${dinheiro(item.preco)}`
+        ),
         "",
         `Taxa de entrega: ${dinheiro(pedido.taxa)}`,
         `Previsão estimada: ${pedido.tempo}`,
@@ -322,9 +342,17 @@ function gerarCodigoPedido() {
 
 function salvarPedido(pedido) {
     try {
-        const pedidos = JSON.parse(localStorage.getItem("hevo-pedidos") || "[]");
+        const pedidos = JSON.parse(
+            localStorage.getItem("hevo-pedidos") || "[]"
+        );
+
         pedidos.push(pedido);
-        localStorage.setItem("hevo-pedidos", JSON.stringify(pedidos));
+
+        localStorage.setItem(
+            "hevo-pedidos",
+            JSON.stringify(pedidos)
+        );
+
         return true;
     } catch {
         return false;
@@ -341,6 +369,7 @@ function confirmarPedido() {
     pedido.criadoEm = new Date().toISOString();
 
     ultimoPedido = montarTextoPedido(pedido);
+
     const salvo = salvarPedido(pedido);
 
     mensagemConfirmacao.textContent =
@@ -358,10 +387,9 @@ function confirmarPedido() {
             " Não foi possível salvar o pedido neste navegador. Copie os dados antes de sair.";
     }
 
-    pedidoRastreado = null;
-
     if (mapaStatusMoto) {
-        mapaStatusMoto.textContent = "Pedido confirmado — aguardando rastreamento";
+        mapaStatusMoto.textContent =
+            "Pedido confirmado — aguardando rastreamento";
     }
 
     if (mapaTempoTexto) {
@@ -369,7 +397,8 @@ function confirmarPedido() {
     }
 
     if (mapaDistancia) {
-        mapaDistancia.textContent = "Clique em Rastrear pedido para iniciar a simulação.";
+        mapaDistancia.textContent =
+            "Clique em Rastrear pedido para iniciar a simulação.";
     }
 
     resultado.scrollIntoView({
@@ -387,6 +416,7 @@ async function copiarTexto(texto) {
     } catch {}
 
     const campo = document.createElement("textarea");
+
     campo.value = texto;
     campo.setAttribute("readonly", "");
     campo.style.position = "fixed";
@@ -404,6 +434,7 @@ async function copiarTexto(texto) {
     }
 
     campo.remove();
+
     return copiado;
 }
 
@@ -433,6 +464,7 @@ async function compartilharPedido() {
                 title: "Pedido HEVO AÇAÍ",
                 text: ultimoPedido
             });
+
             return;
         } catch (erro) {
             if (erro.name === "AbortError") return;
@@ -446,16 +478,36 @@ async function compartilharPedido() {
         : "Não foi possível compartilhar ou copiar automaticamente.";
 }
 
+function pararAnimacaoMoto() {
+    if (animacaoMoto !== null) {
+        clearInterval(animacaoMoto);
+        animacaoMoto = null;
+    }
+
+    if (timerChegada !== null) {
+        clearTimeout(timerChegada);
+        timerChegada = null;
+    }
+
+    identificadorEntrega++;
+    entregaEmAndamento = false;
+}
+
 function novoPedido() {
     pararAnimacaoMoto();
 
     formulario.reset();
 
-    document.querySelector('input[name="tamanho"][value="500"]').checked = true;
-    document.querySelector('input[name="base"][value="Chocolate"]').checked = true;
+    document.querySelector(
+        'input[name="tamanho"][value="500"]'
+    ).checked = true;
+
+    document.querySelector(
+        'input[name="base"][value="Chocolate"]'
+    ).checked = true;
 
     ultimoPedido = "";
-    pedidoRastreado = null;
+
     resultado.hidden = true;
     mensagemConfirmacao.textContent = "";
     codigoPedidoElemento.textContent = "";
@@ -477,9 +529,18 @@ function novoPedido() {
         marcadorDestino.setLatLng(pontoLoja);
     }
 
-    if (mapaStatusMoto) mapaStatusMoto.textContent = "Aguardando pedido";
-    if (mapaDistancia) mapaDistancia.textContent = "A rota aparecerá aqui.";
-    if (mapaTempoTexto) mapaTempoTexto.textContent = "-- min";
+    if (mapaStatusMoto) {
+        mapaStatusMoto.textContent = "Aguardando pedido";
+    }
+
+    if (mapaDistancia) {
+        mapaDistancia.textContent = "A rota aparecerá aqui.";
+    }
+
+    if (mapaTempoTexto) {
+        mapaTempoTexto.textContent = "-- min";
+    }
+
     if (mapaBairroTexto) {
         mapaBairroTexto.textContent =
             "Selecione um bairro para visualizar a rota simulada.";
@@ -488,7 +549,10 @@ function novoPedido() {
     atualizarEstadoAdicionais();
     atualizarResumo();
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
 
 function aplicarTema(temaClaro) {
@@ -519,18 +583,26 @@ function carregarTema() {
 }
 
 function alternarTema() {
-    const temaClaro = !document.body.classList.contains("tema-claro");
+    const temaClaro =
+        !document.body.classList.contains("tema-claro");
+
     aplicarTema(temaClaro);
 
     try {
-        localStorage.setItem("hevo-tema", temaClaro ? "claro" : "escuro");
+        localStorage.setItem(
+            "hevo-tema",
+            temaClaro ? "claro" : "escuro"
+        );
     } catch {}
 }
 
 function alternarRecursos() {
     menuRecursos.hidden = !menuRecursos.hidden;
 
-    botaoRecursos.setAttribute("aria-expanded", String(!menuRecursos.hidden));
+    botaoRecursos.setAttribute(
+        "aria-expanded",
+        String(!menuRecursos.hidden)
+    );
 
     botaoRecursos.textContent = menuRecursos.hidden
         ? "☰ Recursos"
@@ -539,8 +611,10 @@ function alternarRecursos() {
 
 function adicionarTexto(elemento, texto, tag = "p") {
     const novoElemento = document.createElement(tag);
+
     novoElemento.textContent = texto;
     elemento.appendChild(novoElemento);
+
     return novoElemento;
 }
 
@@ -551,7 +625,11 @@ function consultarRastreamento() {
     resultadoRastreio.hidden = false;
 
     if (!codigo) {
-        adicionarTexto(resultadoRastreio, "Digite o código do pedido para consultar.");
+        adicionarTexto(
+            resultadoRastreio,
+            "Digite o código do pedido para consultar."
+        );
+
         campoCodigoRastreio.focus();
         return;
     }
@@ -559,7 +637,9 @@ function consultarRastreamento() {
     let pedidos = [];
 
     try {
-        pedidos = JSON.parse(localStorage.getItem("hevo-pedidos") || "[]");
+        pedidos = JSON.parse(
+            localStorage.getItem("hevo-pedidos") || "[]"
+        );
     } catch {
         pedidos = [];
     }
@@ -567,18 +647,41 @@ function consultarRastreamento() {
     const pedido = pedidos.find(item => item.codigo === codigo);
 
     if (!pedido) {
-        adicionarTexto(resultadoRastreio, "Pedido não encontrado", "h3");
+        adicionarTexto(
+            resultadoRastreio,
+            "Pedido não encontrado",
+            "h3"
+        );
+
         adicionarTexto(
             resultadoRastreio,
             "Confira o código. Pedidos de outros navegadores ou dispositivos não aparecem nesta consulta."
         );
+
         return;
     }
 
-    adicionarTexto(resultadoRastreio, "📦 Pedido localizado", "h3");
-    adicionarTexto(resultadoRastreio, `Código: ${pedido.codigo}`);
-    adicionarTexto(resultadoRastreio, `Status demonstrativo: ${pedido.status}`);
-    adicionarTexto(resultadoRastreio, `Total: ${dinheiro(pedido.total)}`);
+    adicionarTexto(
+        resultadoRastreio,
+        "📦 Pedido localizado",
+        "h3"
+    );
+
+    adicionarTexto(
+        resultadoRastreio,
+        `Código: ${pedido.codigo}`
+    );
+
+    adicionarTexto(
+        resultadoRastreio,
+        `Status demonstrativo: ${pedido.status}`
+    );
+
+    adicionarTexto(
+        resultadoRastreio,
+        `Total: ${dinheiro(pedido.total)}`
+    );
+
     adicionarTexto(
         resultadoRastreio,
         `Previsão estimada: ${pedido.tempo || "Não disponível"}`
@@ -589,42 +692,56 @@ function consultarRastreamento() {
         "Esta é uma simulação demonstrativa da entrega."
     );
 
-    if (codigosJaIniciados.has(pedido.codigo)) {
-        adicionarTexto(
-            resultadoRastreio,
-            "O rastreamento deste pedido já foi iniciado."
-        );
-        return;
-    }
-
-    if (entregaEmAndamento) {
-        adicionarTexto(
-            resultadoRastreio,
-            "Já existe uma entrega em andamento. Aguarde a conclusão."
-        );
-        return;
-    }
-
-    codigosJaIniciados.add(pedido.codigo);
-    pedidoRastreado = pedido.codigo;
-
     simularEntrega(pedido.bairro, true);
 }
+
+/* =====================================
+   MAPA HEVO AÇAÍ - VERSÃO CORRIGIDA
+   ===================================== */
 
 function iniciarMapaEntrega() {
     if (!mapaElemento || typeof L === "undefined") {
         console.error(
-            "Mapa não iniciado: confira o elemento #mapa-campo-largo e o carregamento do Leaflet."
+            "Leaflet não carregado ou elemento do mapa não encontrado."
         );
         return;
     }
 
-    mapaEntrega = L.map("mapa-campo-largo").setView(pontoLoja, 12);
+    if (mapaEntrega) {
+        setTimeout(() => mapaEntrega.invalidateSize(true), 200);
+        return;
+    }
 
-    L.tileLayer("https://tile.openstreetmap.de/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19
-    }).addTo(mapaEntrega);
+    mapaEntrega = L.map("mapa-campo-largo", {
+        zoomControl: true,
+        scrollWheelZoom: true,
+        preferCanvas: true
+    }).setView(pontoLoja, 12);
+
+    /*
+       NOVO SERVIDOR DE MAPAS:
+       ArcGIS World Street Map.
+       Não necessita de API KEY.
+       Substitui o servidor que estava retornando erro 403.
+    */
+
+    const camadaMapa = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        {
+            attribution:
+                'Tiles &copy; Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors',
+            maxZoom: 19,
+            minZoom: 3
+        }
+    );
+
+    camadaMapa.addTo(mapaEntrega);
+
+    camadaMapa.on("tileerror", function () {
+        console.warn(
+            "Não foi possível carregar uma imagem do mapa. Verifique a conexão."
+        );
+    });
 
     const iconeLoja = L.divIcon({
         className: "",
@@ -640,90 +757,129 @@ function iniciarMapaEntrega() {
         iconAnchor: [19, 19]
     });
 
-    L.marker(pontoLoja, { icon: iconeLoja })
-        .addTo(mapaEntrega)
-        .bindPopup("HEVO AÇAÍ — ponto de saída demonstrativo");
-
-    marcadorMoto = L.marker(pontoLoja, {
-        icon: iconeMoto
-    }).addTo(mapaEntrega);
-
     const iconeDestino = L.divIcon({
         className: "",
-        html: '<div style="font-size: 32px; text-align: center;">📍</div>',
+        html: '<div style="font-size:32px;text-align:center;">📍</div>',
         iconSize: [38, 38],
         iconAnchor: [19, 38]
     });
 
-    marcadorDestino = L.marker(pontoLoja, {
-        icon: iconeDestino
+    L.marker(pontoLoja, {
+        icon: iconeLoja
+    })
+        .addTo(mapaEntrega)
+        .bindPopup(
+            "🍇 HEVO AÇAÍ — Ponto de partida"
+        );
+
+    marcadorMoto = L.marker(pontoLoja, {
+        icon: iconeMoto,
+        zIndexOffset: 1000
     }).addTo(mapaEntrega);
 
-    marcadorDestino.bindPopup("📍 Destino da entrega");
+    marcadorDestino = L.marker(pontoLoja, {
+        icon: iconeDestino
+    })
+        .addTo(mapaEntrega)
+        .bindPopup("📍 Destino da entrega");
 
     setTimeout(() => {
         if (mapaEntrega) {
             mapaEntrega.invalidateSize(true);
+            mapaEntrega.setView(pontoLoja, 12);
         }
     }, 500);
 }
 
-function pararAnimacaoMoto() {
-    if (animacaoMoto !== null) {
-        clearInterval(animacaoMoto);
-        animacaoMoto = null;
-    }
+function calcularDistanciaSimulada(origem, destino) {
+    const raioTerra = 6371;
 
-    if (timerChegada !== null) {
-        clearTimeout(timerChegada);
-        timerChegada = null;
-    }
+    const lat1 = origem[0] * Math.PI / 180;
+    const lat2 = destino[0] * Math.PI / 180;
 
-    identificadorEntrega++;
-    entregaEmAndamento = false;
+    const diferencaLat =
+        (destino[0] - origem[0]) * Math.PI / 180;
+
+    const diferencaLon =
+        (destino[1] - origem[1]) * Math.PI / 180;
+
+    const calculo =
+        Math.sin(diferencaLat / 2) ** 2 +
+        Math.cos(lat1) *
+        Math.cos(lat2) *
+        Math.sin(diferencaLon / 2) ** 2;
+
+    const distancia =
+        2 * raioTerra *
+        Math.atan2(
+            Math.sqrt(calculo),
+            Math.sqrt(1 - calculo)
+        );
+
+    return distancia.toFixed(1);
 }
 
 function mostrarEfeitoChegada() {
-    const camadaAnterior = document.getElementById("efeito-confetes-hevo");
+    const camadaAnterior =
+        document.getElementById("efeito-confetes-hevo");
 
     if (camadaAnterior) {
         camadaAnterior.remove();
     }
 
     const camada = document.createElement("div");
+
     camada.id = "efeito-confetes-hevo";
-    camada.style.position = "fixed";
-    camada.style.inset = "0";
-    camada.style.width = "100%";
-    camada.style.height = "100%";
-    camada.style.overflow = "hidden";
-    camada.style.pointerEvents = "none";
-    camada.style.zIndex = "2147483647";
+
+    camada.style.cssText = `
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 2147483647;
+    `;
 
     document.body.appendChild(camada);
 
     if (!document.getElementById("estilo-confetes-hevo")) {
         const estilo = document.createElement("style");
+
         estilo.id = "estilo-confetes-hevo";
+
         estilo.textContent = `
             @keyframes hevoConfete {
-                from { transform: translateY(0) rotate(0deg); opacity: 1; }
-                to { transform: translateY(110vh) rotate(720deg); opacity: 0.9; }
+                from {
+                    transform: translateY(0) rotate(0deg);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateY(110vh) rotate(720deg);
+                    opacity: 0.9;
+                }
             }
         `;
+
         document.head.appendChild(estilo);
     }
 
-    const emojis = ["🎉", "🎊", "✨", "🍇", "🟣", "🟡", "🟢", "🔵"];
+    const emojis = [
+        "🎉", "🎊", "✨", "🍇",
+        "🟣", "🟡", "🟢", "🔵"
+    ];
 
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 100; i++) {
         const confete = document.createElement("span");
 
-        confete.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        confete.textContent =
+            emojis[Math.floor(Math.random() * emojis.length)];
+
         confete.style.position = "absolute";
         confete.style.left = Math.random() * 100 + "vw";
         confete.style.top = "-50px";
-        confete.style.fontSize = (18 + Math.random() * 22) + "px";
+        confete.style.fontSize =
+            (18 + Math.random() * 22) + "px";
 
         camada.appendChild(confete);
 
@@ -739,7 +895,8 @@ function mostrarEfeitoChegada() {
                         opacity: 1
                     },
                     {
-                        transform: `translateY(${deslocamento}px) rotate(${rotacao}deg)`,
+                        transform:
+                            `translateY(${deslocamento}px) rotate(${rotacao}deg)`,
                         opacity: 0.9
                     }
                 ],
@@ -750,13 +907,39 @@ function mostrarEfeitoChegada() {
                 }
             );
         } else {
-            confete.style.animation = "hevoConfete 3s linear forwards";
+            confete.style.animation =
+                "hevoConfete 3s linear forwards";
         }
     }
 
     setTimeout(() => camada.remove(), 5000);
 
-    alert("🎉 SEU PEDIDO CHEGOU! Obrigado por pedir na HEVO AÇAÍ! 🍇");
+    const avisoChegada = document.createElement("div");
+
+    avisoChegada.textContent =
+        "🎉 Simulação concluída! Obrigado por conhecer a HEVO AÇAÍ! 🍇";
+
+    avisoChegada.setAttribute("role", "status");
+
+    avisoChegada.style.cssText = `
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        z-index: 2147483647;
+        background: #1b1428;
+        color: #fbf8ff;
+        border: 1px solid #a879f5;
+        border-radius: 16px;
+        padding: 14px 20px;
+        max-width: calc(100% - 32px);
+        text-align: center;
+        box-shadow: 0 12px 35px #0008;
+    `;
+
+    document.body.appendChild(avisoChegada);
+
+    setTimeout(() => avisoChegada.remove(), 3500);
 }
 
 function simularEntrega(bairroDestino, pedidoConfirmado = false) {
@@ -785,16 +968,21 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
             resultadoRastreio,
             "Não há coordenadas cadastradas para o bairro deste pedido."
         );
+
         return;
     }
 
     if (mapaBairroTexto) {
         mapaBairroTexto.textContent =
-            `📍 Destino: ${bairroDestino}, Campo Largo - PR`;
+            `📍 Destino simulado: ${bairroDestino}, Campo Largo - PR`;
     }
 
     if (mapaDistancia) {
-        mapaDistancia.textContent = `Rota demonstrativa até ${bairroDestino}`;
+        const distancia =
+            calcularDistanciaSimulada(pontoLoja, destino);
+
+        mapaDistancia.textContent =
+            `Distância aproximada em linha reta: ${distancia} km`;
     }
 
     if (mapaStatusMoto) {
@@ -807,6 +995,7 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
 
     if (!mapaEntrega || !marcadorMoto || !marcadorDestino) {
         const idEntrega = identificadorEntrega;
+
         entregaEmAndamento = true;
 
         timerChegada = setTimeout(() => {
@@ -816,11 +1005,13 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
             entregaEmAndamento = false;
 
             if (mapaStatusMoto) {
-                mapaStatusMoto.textContent = "🎉 Entrega concluída!";
+                mapaStatusMoto.textContent =
+                    "🎉 Simulação concluída!";
             }
 
             if (mapaTempoTexto) {
-                mapaTempoTexto.textContent = "Chegou!";
+                mapaTempoTexto.textContent =
+                    "Simulação finalizada";
             }
 
             mostrarEfeitoChegada();
@@ -837,12 +1028,15 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
     marcadorDestino.setLatLng(destino);
     marcadorMoto.setLatLng(pontoLoja);
 
-    linhaRota = L.polyline([pontoLoja, destino], {
-        color: "#a879f5",
-        weight: 5,
-        opacity: 0.9,
-        dashArray: "9, 10"
-    }).addTo(mapaEntrega);
+    linhaRota = L.polyline(
+        [pontoLoja, destino],
+        {
+            color: "#a879f5",
+            weight: 5,
+            opacity: 0.9,
+            dashArray: "9, 10"
+        }
+    ).addTo(mapaEntrega);
 
     mapaEntrega.fitBounds(linhaRota.getBounds(), {
         padding: [35, 35],
@@ -861,25 +1055,34 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
             return;
         }
 
-        const tempoDecorrido = performance.now() - inicio;
-        const progresso = Math.min(tempoDecorrido / DURACAO_ENTREGA, 1);
+        const tempoDecorrido =
+            performance.now() - inicio;
+
+        const progresso = Math.min(
+            tempoDecorrido / DURACAO_ENTREGA,
+            1
+        );
 
         const latitude =
-            pontoLoja[0] + (destino[0] - pontoLoja[0]) * progresso;
+            pontoLoja[0] +
+            (destino[0] - pontoLoja[0]) * progresso;
 
         const longitude =
-            pontoLoja[1] + (destino[1] - pontoLoja[1]) * progresso;
+            pontoLoja[1] +
+            (destino[1] - pontoLoja[1]) * progresso;
 
-        marcadorMoto.setLatLng([latitude, longitude]);
+        marcadorMoto.setLatLng([
+            latitude,
+            longitude
+        ]);
 
         if (progresso < 0.35) {
-            if (mapaStatusMoto) mapaStatusMoto.textContent = "Saindo da loja";
+            mapaStatusMoto.textContent = "Saindo da loja";
         } else if (progresso < 0.75) {
-            if (mapaStatusMoto) mapaStatusMoto.textContent = "Motoboy em rota";
+            mapaStatusMoto.textContent = "Motoboy em rota";
         } else if (progresso < 1) {
-            if (mapaStatusMoto) {
-                mapaStatusMoto.textContent = `Chegando a ${bairroDestino}`;
-            }
+            mapaStatusMoto.textContent =
+                `Chegando a ${bairroDestino}`;
         }
 
         if (progresso >= 1) {
@@ -889,22 +1092,21 @@ function simularEntrega(bairroDestino, pedidoConfirmado = false) {
 
             marcadorMoto.setLatLng(destino);
 
-            if (mapaStatusMoto) {
-                mapaStatusMoto.textContent = "🎉 Entrega concluída!";
-            }
+            mapaStatusMoto.textContent =
+                "🎉 Simulação concluída!";
 
-            if (mapaDistancia) {
-                mapaDistancia.textContent = `Destino: ${bairroDestino}`;
-            }
+            mapaDistancia.textContent =
+                `Destino simulado: ${bairroDestino}`;
 
-            if (mapaTempoTexto) {
-                mapaTempoTexto.textContent = "Chegou!";
-            }
+            mapaTempoTexto.textContent =
+                "Simulação finalizada";
 
             mostrarEfeitoChegada();
         }
     }, INTERVALO_ANIMACAO);
 }
+
+/* EVENTOS */
 
 formulario.addEventListener("change", evento => {
     if (evento.target.matches('input[name="tamanho"]')) {
@@ -930,6 +1132,7 @@ formulario.addEventListener("change", evento => {
 
         atualizarEstadoAdicionais();
         atualizarResumo();
+
         return;
     }
 
@@ -942,31 +1145,31 @@ bairro.addEventListener("change", () => {
     atualizarResumo();
 
     if (!entregaEmAndamento) {
-        if (mapaStatusMoto) {
-            mapaStatusMoto.textContent = "Aguardando rastreamento";
-        }
+        mapaStatusMoto.textContent = "Aguardando rastreamento";
 
-        if (mapaTempoTexto) {
-            mapaTempoTexto.textContent = "Aguardando rastreamento";
-        }
+        mapaTempoTexto.textContent = "Aguardando rastreamento";
 
-        if (mapaBairroTexto) {
-            mapaBairroTexto.textContent = bairro.value
-                ? `📍 Destino selecionado: ${bairro.value}`
-                : "Selecione um bairro para visualizar a rota simulada.";
-        }
+        mapaBairroTexto.textContent = bairro.value
+            ? `📍 Destino selecionado: ${bairro.value}`
+            : "Selecione um bairro para visualizar a rota simulada.";
     }
 });
 
 telefone.addEventListener("input", formatarTelefone);
-cliente.addEventListener("input", () => esconderAviso(avisoValidacao));
+
+cliente.addEventListener("input", () => {
+    esconderAviso(avisoValidacao);
+});
 
 botaoTema.addEventListener("click", alternarTema);
 botaoRecursos.addEventListener("click", alternarRecursos);
+
 confirmar.addEventListener("click", confirmarPedido);
 novoPedidoBotao.addEventListener("click", novoPedido);
+
 copiarPedidoBotao.addEventListener("click", copiarPedido);
 compartilharPedidoBotao.addEventListener("click", compartilharPedido);
+
 botaoRastrear.addEventListener("click", consultarRastreamento);
 
 campoCodigoRastreio.addEventListener("keydown", evento => {
@@ -979,27 +1182,45 @@ campoCodigoRastreio.addEventListener("keydown", evento => {
 menuRecursos.querySelectorAll("a").forEach(link => {
     link.addEventListener("click", () => {
         menuRecursos.hidden = true;
+
         botaoRecursos.setAttribute("aria-expanded", "false");
+
         botaoRecursos.textContent = "☰ Recursos";
     });
 });
 
+formulario.addEventListener("submit", evento => {
+    evento.preventDefault();
+    confirmarPedido();
+});
+
+/* INICIALIZAÇÃO */
+
 carregarTema();
+
 botaoRecursos.setAttribute("aria-expanded", "false");
+
 atualizarEstadoAdicionais();
 atualizarResumo();
 
-window.addEventListener("load", () => {
+function carregarMapa() {
     iniciarMapaEntrega();
 
     setTimeout(() => {
         if (mapaEntrega) {
             mapaEntrega.invalidateSize(true);
         }
-    }, 500);
-});
+    }, 700);
+}
 
-formulario.addEventListener("submit", evento => {
-    evento.preventDefault();
-    confirmarPedido();
+if (document.readyState === "complete") {
+    carregarMapa();
+} else {
+    window.addEventListener("load", carregarMapa);
+}
+
+window.addEventListener("resize", () => {
+    if (mapaEntrega) {
+        mapaEntrega.invalidateSize(true);
+    }
 });

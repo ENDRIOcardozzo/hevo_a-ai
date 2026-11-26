@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -6,11 +7,20 @@
     <meta name="theme-color" content="#100b19">
     <meta name="description" content="Monte seu açaí na HEVO AÇAÍ. Escolha o tamanho, cobertura e adicionais.">
     <title>HEVO AÇAÍ | Monte seu Açaí</title>
+
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+
     <script src="script.js" defer></script>
 </head>
+
 <body>
     <header class="header">
         <a class="brand" href="#" aria-label="HEVO AÇAÍ - início">
@@ -22,10 +32,12 @@
         </a>
 
         <div class="header-actions">
-            <button id="recursos-toggle" class="features-button" type="button" aria-expanded="false" aria-controls="recursos-menu">
+            <button id="recursos-toggle" class="features-button" type="button"
+                aria-expanded="false" aria-controls="recursos-menu">
                 ☰ Recursos
             </button>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ativar tema claro">☀️</button>
+            <button id="theme-toggle" class="theme-toggle" type="button"
+                aria-label="Ativar tema claro">☀️</button>
         </div>
 
         <nav id="recursos-menu" class="resources-menu" hidden>
@@ -289,11 +301,14 @@
                 <div class="section-number">🗺️</div>
                 <div>
                     <h2>Mapa da entrega</h2>
-                    <p>Visualização demonstrativa da rota da HEVO AÇAÍ até o bairro selecionado.</p>
+                    <p>Mapa fictício para demonstração escolar. As posições e rotas são aproximadas.</p>
                 </div>
             </div>
-            <div id="mapa-campo-largo" class="mapa-campo-largo" role="application"
-                 aria-label="Mapa demonstrativo de entrega em Campo Largo"></div>
+
+            <div id="mapa-campo-largo" class="mapa-campo-largo"
+                role="application"
+                aria-label="Mapa demonstrativo de entrega em Campo Largo"></div>
+
             <div class="mapa-informacoes">
                 <p id="mapa-status-moto">Aguardando pedido</p>
                 <p id="mapa-bairro-texto">Selecione um bairro para visualizar a rota simulada.</p>
